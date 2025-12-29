@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小太阳，18岁生日快乐！</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; background-color: #87CEEB; }
+        #play-hint {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); color: white;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100; cursor: pointer; font-family: "Microsoft YaHei", sans-serif;
+            text-align: center;
+        }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <div id="play-hint" onclick="startExperience()">
+        <div>
+            <h2>🎂 俞颖，18岁生日快乐！</h2>
+            <p style="margin-top:20px;">点击屏幕开启生日惊喜</p>
+        </div>
+    </div>
+
+<script>
+let grass = [];
+let particles = [];
+let wishText = [
+    "亲爱的朋友，18岁生日快乐呀！🎂",
+    "",
+    "在这一望无际的草原上，愿你的心也一样开阔。",
+    "你温柔、善良，是大家眼中的“小太阳”。",
+    "期末周虽然辛苦，但梦想的彼岸就在不远处，",
+    "祝你考研/保研一路生花，顺利上岸！",
+    "",
+    "新的一岁，请勇敢地奔跑在阳光下，",
+    "无论何时，我都在这里为你加油鼓掌。",
+    "愿你未来的每一天都充满阳光与热爱！✨",
+    "",
+    "永远记得：“爱你，老己”！！！"
+];
+let displayedText = [""];
+let currentLine = 0;
+let charIndex = 0;
+let started = false;
+
+// 移除 preload 里的 loadSound，防止文件不存在导致卡死
+function setup() {
+    createCanvas(windowWidth, windowHeight);
+    // 初始化草地
+    for (let i = 0; i < width; i += 8) {
+        grass.push({
+            x: i,
+            h: random(40, 90),
+            off: random(TWO_PI),
+            color: color(random(30,60), random(140,200), random(30,60))
+        });
+    }
+}
+
+function startExperience() {
+    started = true;
+    let hint = document.getElementById('play-hint');
+    if (hint) hint.style.display = 'none';
+    
+    // 如果你有音乐，可以在这里动态通过 HTML5 Audio 播放
+     let audio = new Audio('C:\Users\hp\Desktop\music.mp3');
+     audio.loop = true;
+     audio.play().catch(e => console.log("音频播放受限"));
+}
+
+function draw() {
+    if (!started) return;
+
+    // 渐变天空
+    for (let i = 0; i < height; i+=2) {
+        let inter = map(i, 0, height, 0, 1);
+        let c = lerpColor(color(135, 206, 235), color(135, 206, 250), inter);
+        stroke(c);
+        line(0, i, width, i);
+        line(0, i+1, width, i+1);
+    }
+
+    // 动态草地
+    let wind = sin(frameCount * 0.03);
+    for (let g of grass) {
+        stroke(g.color);
+        strokeWeight(3);
+        let sway = sin(frameCount * 0.04 + g.off) * (wind + 1) * 15;
+        line(g.x, height, g.x + sway, height - g.h);
+    }
+
+    // 蛋糕
+    noStroke();
+    fill(255, 240, 245);
+    rect(width/2 - 100, height - 120, 200, 60, 15);
+    fill(255, 228, 225);
+    rect(width/2 - 130, height - 70, 260, 50, 10);
+    
+    // 蜡烛火苗
+    fill(255, 182, 193);
+    rect(width/2 - 5, height - 150, 10, 30);
+    fill(255, 100, 0);
+    ellipse(width/2, height - 155 + sin(frameCount*0.1)*3, 12, 18);
+
+    // 文字
+    textAlign(CENTER);
+    textFont('sans-serif'); 
+
+    // 彩虹标题
+    let title = "2025年12月30日，小太阳，18岁生日快乐！";
+    let isMobile = windowWidth < 600;
+    textSize(isMobile ? 16 : 24);
+    
+    let totalTitleWidth = title.length * (isMobile ? 18 : 26);
+    for(let i=0; i<title.length; i++) {
+        fill(lerpColor(color('red'), color('yellow'), (sin(frameCount*0.08 + i)*0.5+0.5)));
+        text(title[i], width/2 - totalTitleWidth/2 + i*(isMobile ? 18 : 26), 60);
+    }
+
+    // 祝福语
+    if (frameCount % 6 == 0 && currentLine < wishText.length) {
+        if (charIndex < wishText[currentLine].length) {
+            displayedText[currentLine] += wishText[currentLine][charIndex];
+            charIndex++;
+        } else {
+            currentLine++;
+            charIndex = 0;
+            displayedText.push("");
+        }
+    }
+
+    textSize(isMobile ? 14 : 20);
+    for (let i = 0; i < displayedText.length; i++) {
+        let txt = displayedText[i];
+        fill(50, 50, 50, 100);
+        text(txt, width/2 + 2, 140 + i * 30 + 2); 
+        fill(txt.includes("爱你") ? '#FFD700' : 'white');
+        text(txt, width/2, 140 + i * 30);
+    }
+
+    // 烟花
+    for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].show();
+        if (particles[i].done()) particles.splice(i, 1);
+    }
+}
+
+function mousePressed() {
+    if (!started) return;
+    let c = color(random(255), random(255), random(255));
+    for (let i = 0; i < 30; i++) {
+        particles.push(new Particle(mouseX, mouseY, c));
+    }
+}
+
+function windowResized() {
+    resizeCanvas(windowWidth, windowHeight);
+}
+
+class Particle {
+    constructor(x, y, c) {
+        this.pos = createVector(x, y);
+        this.vel = p5.Vector.random2D().mult(random(2, 7));
+        this.acc = createVector(0, 0.15);
+        this.color = c;
+        this.lifespan = 255;
+    }
+    update() {
+        this.vel.add(this.acc);
+        this.pos.add(this.vel);
+        this.lifespan -= 5;
+    }
+    show() {
+        noStroke();
+        fill(red(this.color), green(this.color), blue(this.color), this.lifespan);
+        ellipse(this.pos.x, this.pos.y, random(3, 6));
+    }
+    done() { return this.lifespan < 0; }
+}
+</script>
+</body>
+</html>
