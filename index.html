@@ -66,10 +66,10 @@ function startExperience() {
     let hint = document.getElementById('play-hint');
     if (hint) hint.style.display = 'none';
     
-    // 如果你有音乐，可以在这里动态通过 HTML5 Audio 播放
-     let audio = new Audio('C:\Users\hp\Desktop\music.mp3');
-     audio.loop = true;
-     audio.play().catch(e => console.log("音频播放受限"));
+    // 修正：使用相对路径，music.mp3 必须和 index.html 放在同一个文件夹上传
+    let audio = new Audio('music.mp3'); 
+    audio.loop = true;
+    audio.play().catch(e => console.log("音频播放受限: ", e));
 }
 
 function draw() {
